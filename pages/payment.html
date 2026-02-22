@@ -1,0 +1,87 @@
+<% layout('@layouts/layout.html', { page_title: "Pagamento" }) %>
+
+<% function isBase64(str) { 
+    return /^data:image\/[a-z]+;base64,/.test(str) || /^[A-Za-z0-9+/=]+$/.test(str); 
+} %>
+
+<main class="flex-1">
+  <section class="container py-8">
+    <div class="space-y-6 max-w-lg mx-auto">
+      <div class="bg-muted border rounded-lg p-5 md:p-6 backdrop-blur-sm overflow-hidden relative">
+        <div class="absolute left-0 top-0 w-full h-1 bg-primary/10 border-primary overflow-hidden">
+          <div
+              class="absolute bg-primary animate-[loading_2s_ease-in-out_infinite] w-1/4 inset-y-0">
+          </div>
+        </div>
+        <h2 class="text-center font-semibold text-lg">Concluir pagamento</h2>
+        <p class="text-sm text-muted-foreground text-center mt-1">Use a câmera do seu celular para
+          escanear o QR Code.</p>
+        <div class="mt-6 flex items-center justify-center">
+          <div
+              class="bg-background border border-white/10 rounded-[calc(var(--radius)+16px)] p-4 flex items-center justify-center w-fit h-fit">
+            <img src="<%= isBase64(payment.qrCode) ? 
+         (payment.qrCode.startsWith('data:image') ? payment.qrCode : 'data:image/png;base64,' + payment.qrCode) 
+         : payment.qrCode %>" alt="Código Pix" class="aspect-square bg-white p-1 rounded-lg"
+                width="230" height="230">
+          </div>
+        </div>
+        <div class="mt-6 border-t pt-4"></div>
+        <p class="text-center text-sm text-muted-foreground">Ou use o copia e cola</p>
+        <div class="mt-3 flex gap-2 h-10">
+          <input type="text" value="<%= payment.pixCode %>" readOnly class="h-auto w-full">
+          <button data-action="copy" data-is-copied="false" data-content="<%= payment.pixCode %>"
+              class="btn-primary h-auto group">
+            <i data-lucide="check" class="size-5 hidden group-data-[is-copied=true]:block"></i>
+            <i data-lucide="copy" class="size-5 hidden group-data-[is-copied=false]:block"></i>
+            Copiar
+          </button>
+        </div>
+        <div id="go-to-order" class="transition-opacity">
+          <a href="/order/<%= payment.orderId %>" class="btn-primary h-10 mt-6 w-full">
+            Confirmar pagamento
+          </a>
+          <p class="text-sm text-muted-foreground text-center mt-2">Após realizar o pagamento,
+            clique no botão acima para prosseguir.</p>
+        </div>
+      </div>
+      <div
+          class="bg-muted border rounded-lg p-5 md:p-6 backdrop-blur-sm overflow-hidden after:pointer-events-none
+      after:content-[''] after:absolute after:inset-0 after:border-s-4 after:border-primary after:w-full after:h-full">
+        <h3 class="font-semibold text-lg">Como pagar com PIX?</h3>
+        <div class="mt-4 space-y-3">
+          <div class="flex items-start gap-3">
+            <i data-lucide="qr-code" class="size-5 text-primary"></i>
+            <p class="text-sm">Abra o aplicativo do seu banco e escaneie o QR Code acima.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <i data-lucide="copy" class="size-5 text-primary"></i>
+            <p class="text-sm">Copie o código Pix e cole no aplicativo do seu banco.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <i data-lucide="check-circle-2" class="size-5 text-primary"></i>
+            <p class="text-sm">Após o pagamento, o pedido será processado automaticamente.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  setInterval(async () => {
+    const orderId = window.location.pathname.split("/payments/")[1]
+
+    try {
+      const data = await Mginex.getOrderPayment(orderId)
+      if (data.status === "APPROVED") publishEvent("order_approved", {
+        pricing: {
+          total: data.total,
+          currency: "BRL"
+        }
+      });
+      if (data.status !== "PENDING") window.location.href = `/order/${orderId}`
+    } catch (error) {
+
+    }
+  }, 5000);
+</script>

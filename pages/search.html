@@ -1,0 +1,30 @@
+<% if (query.type === "DEFAULT") { %>
+<% products.forEach((product, index) => { %>
+<div class="reveal-fade-up" style="--delay: <%= 0.08 * (index % 5) %>s;">
+  <%- include("@components/product-card.html", { product }) %>
+</div>
+<% }) %>
+<% } else { %>
+<% if (products.length  < 1) { %>
+<div class="p-3 text-sm text-muted-foreground">Nenhum resultado encontrado com
+  <b><%= query.title %></b>
+</div>
+<% } %>
+<% products.forEach(product => { %>
+<a href="/products/<%= product.info.slug %>" class="flex items-center gap-2 hover:bg-white/10 p-3">
+  <img src="<%= product.info.mainImage %>"
+      class="w-16 h-16 aspect-square rounded-md object-cover border-2"
+      alt="<%= product.info.title %>" />
+  <div class="flex items-center justify-between flex-1">
+    <div class="flex flex-col flex-1">
+      <h5 class="font-medium text-sm line-clamp-2"><%= product.info.title %></h5>
+      <div>
+        <span
+            class="font-medium text-sm"><%= formatPrice(product.type === "DEFAULT" ? product.pricing.price : product.pricing.from) %><%= product.type === "VARIANT" ? "+" : "" %></span>
+        <div class="text-xs text-muted-foreground">Á vista no Pix</div>
+      </div>
+    </div>
+  </div>
+</a>
+<% }) %>
+<% } %>

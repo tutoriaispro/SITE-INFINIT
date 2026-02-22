@@ -1,0 +1,38 @@
+<% layout('@layouts/layout.html', { page_title: "Avaliações"  }) %>
+
+<% inject([{type: "feedbacks", rating: "all", limit: 12}]) %>
+
+<section class="py-6">
+  <div class="container">
+    <div class="mb-4">
+      <h1 class="text-2xl md:text-3xl font-semibold">Avaliações dos clientes</h1>
+      <p class="text-sm md:text-base text-muted-foreground mt-2">Descubra as experiências reais de quem já comprou conosco e veja o que estão dizendo sobre a nossa loja.</p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <% feedbacks.forEach(feedback => { %>
+      <div class="bg-white/[1%] rounded-md border backdrop-blur-sm shadow p-6">
+        <div class="flex gap-1">
+          <% [1,2,3,4,5].forEach((current) => { %>
+          <i data-lucide="star" class="size-5 text-yellow-500 <%= feedback.rating >= current ? "fill-yellow-500" : "" %>"></i>
+          <% }) %>
+        </div>
+        <p class="text-muted-foreground mt-2">
+          "<%= feedback.comment %>"
+        </p>
+        <div class="flex items-center gap-2 pt-4 border-t mt-2">
+          <% if (false) { %>
+          <img />
+          <% } else { %>
+          <div class="w-12 h-12 rounded-md bg-primary/5 text-primary flex items-center justify-center font-semibold uppercase"><%= feedback.customer.username.slice(0, 2) %></div>
+          <% } %>
+          <div>
+            <div class="font-semibold leading-4"><%= feedback.customer.username %></div>
+            <span class="text-sm text-muted-foreground"><%= new Date(feedback.createdAt).toLocaleDateString("pt-BR") %></span>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <%- include('@components/pagination.html', {lastPage}) %>
+  </div>
+</section>

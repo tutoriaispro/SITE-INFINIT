@@ -1,0 +1,120 @@
+<form class="space-y-4" id="feedback-form">
+  <div class="space-y-2">
+    <label for="stars" class="font-medium">Avaliação</label>
+    <div class="flex items-center" id="star-rating">
+      <button type="button" class="text-primary px-1 group">
+        <i data-lucide="star" class="size-8 star-icon group-data-[state=active]:fill-primary"></i>
+      </button>
+      <button type="button" class="text-primary px-1 group">
+        <i data-lucide="star" class="size-8 star-icon group-data-[state=active]:fill-primary"></i>
+      </button>
+      <button type="button" class="text-primary px-1 group">
+        <i data-lucide="star" class="size-8 star-icon group-data-[state=active]:fill-primary"></i>
+      </button>
+      <button type="button" class="text-primary px-1 group">
+        <i data-lucide="star" class="size-8 star-icon group-data-[state=active]:fill-primary"></i>
+      </button>
+      <button type="button" class="text-primary px-1 group">
+        <i data-lucide="star" class="size-8 star-icon group-data-[state=active]:fill-primary"></i>
+      </button>
+    </div>
+  </div>
+  <div class="space-y-2">
+    <label for="content" class="font-medium">Conteúdo <span>(obrigatório)</span></label>
+    <textarea id="content" maxlength="1000" class="w-full bg-transparent border p-3 rounded-md focus-visible:border-2 focus-visible:border-primary focus-visible:outline-none"></textarea>
+  </div>
+  <div id="error-content" class="hidden bg-red-500/10 border border-red-500 text-red-500 p-3 rounded-sm flex items-center gap-2">
+    <i data-lucide="x-circle"></i>
+    <span></span>
+  </div>
+  <button type="submit" class="w-full h-11 bg-primary text-primary-foreground hover:bg-primary/80 font-medium transition-colors rounded-md flex items-center justify-center">
+    <span>Enviar avaliação</span>
+  </button>
+</form>
+
+<script>
+  const starButtons = document.querySelectorAll("#star-rating > button")
+  const errorContent = document.getElementById("error-content")
+  const feedbackForm = document.getElementById("feedback-form")
+  const submitButton = feedbackForm.querySelector("button[type='submit']")
+  const content = document.getElementById("content")
+
+  let stars = 0
+
+  function setError(message) {
+    errorContent.classList.remove("hidden")
+    errorContent.querySelector("span").textContent = message
+  }
+
+  function clearError() {
+    errorContent.classList.add("hidden")
+  }
+
+  feedbackForm.addEventListener("submit", async (e) => {
+    e.preventDefault()
+
+    if (stars < 1) return setError("Você deve atribuir no mínimo 1 estrela para continuar.")
+    if (content.value.length < 10) return setError("O feedback deve ter pelo menos 10 caracteres.")
+
+    setLoading(submitButton, true)
+
+
+    const {
+      execute
+    } = useAction({
+      handle: async () => Mginex.sendFeedback("<%= order.id %>", {
+        comment: content.value,
+        rating: stars
+      }),
+      onError: (err) => {
+        setLoading(submitButton, false)
+        if (err.message == "InvalidSessionTokenError") return setError("Você precisa estar logado para enviar uma avaliação.")
+        else setError(`Houve um erro ao tentar enviar a avaliação, código de erro: ${err.message}`)
+      },
+      onSuccess: () => {
+        toast.success("Avaliação enviada com sucesso!")
+
+        setInterval(() => {
+          window.location.reload()
+        }, 1500);
+      },
+      autoExecute: true
+    })
+  })
+
+  content.addEventListener("input", (e) => {
+    if (e.target.value.length >= 10) clearError()
+    else setError("O feedback deve ter pelo menos 10 caracteres.")
+  })
+
+  starButtons.forEach((button, currentIndex) => {
+    button.addEventListener("mouseenter", () => {
+      starButtons.forEach((element, index) => {
+        if (index <= currentIndex) {
+          element.querySelector("svg").classList.add("fill-primary")
+        } else {
+          element.querySelector("svg").classList.remove("fill-primary")
+        }
+      })
+    })
+
+    button.addEventListener("click", () => {
+      clearError();
+
+      starButtons.forEach((element, index) => {
+        if (index <= currentIndex) {
+          element.setAttribute("data-state", "active")
+          stars = index + 1
+        } else {
+          element.setAttribute("data-state", "")
+        }
+      })
+    })
+
+    button.addEventListener("mouseleave", () => {
+      starButtons.forEach((element, index) => {
+        if (element.getAttribute("data-state") !== "active") element.querySelector("svg").classList.remove("fill-primary")
+      })
+    })
+  })
+</script>

@@ -1,0 +1,11 @@
+<a class="bg-background border hover:bg-primary/80 rounded-lg aspect-[187/250] flex items-end justify-center py-8 px-2 relative 
+            overflow-hidden cursor-pointer ring-offset-primary hover:ring-2 ring-primary transition-all group"
+    href="/categories/<%= category.slug %>">
+  <% if (category.image) { %>
+  <img src="<%= category.image %>"
+      class="absolute top-0 left-0 w-full h-full select-none object-cover group-hover:scale-105 transition-all ease-in-out"
+      style="mask-image: linear-gradient(rgb(0, 0, 0) 5%, transparent 95%)" />
+  <% } %>
+  <span
+      class="text-sm sm:text-lg font-semibold z-10 text-center uppercase"><%= category.title %></span>
+</a>

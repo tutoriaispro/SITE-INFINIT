@@ -1,0 +1,179 @@
+<% layout('@layouts/layout.html', { page_title: "Carrinho" , scripts: ["/scripts/checkout.js"] }) %> <% if
+(store.settings.checkoutSettings.forceAuth && !user){ %>
+<script>
+  document.location.href = "/login";
+</script>
+<% } else { %>
+<section id="checkout">
+  <div class="container mx-auto max-w-screen-lg py-8">
+    <div class="mb-4">
+      <h1 class="text-xl md:text-2xl font-semibold mb-1">Checkout</h1>
+      <nav aria-label="breadcrumb">
+        <ol
+            class="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5">
+          <li class="inline-flex items-center gap-1.5">
+            <a class="transition-colors hover:text-foreground" href="/">Início</a>
+          </li>
+          <li role="presentation" aria-hidden="true">
+            <i data-lucide="chevron-right" class="size-4"></i>
+          </li>
+          <li class="inline-flex items-center gap-1.5">
+            <a class="transition-colors hover:text-foreground" href="#">Checkout</a>
+          </li>
+        </ol>
+      </nav>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-8">
+      <div class="space-y-4 h-fit">
+        <div class="bg-muted rounded-md border backdrop-blur-sm shadow h-fit">
+          <div class="border-b p-4">
+            <h4 class="text-lg font-semibold">Formas de pagamentos</h4>
+          </div>
+          <div class="p-4 space-y-4">
+            <% store.gateways.forEach(gateway=> { %>
+            <button
+                data-require-document="<%= gateway.requiredFields.includes("document") ? "true" : "false" %>"
+                data-payment-method="<%= gateway.name %>"
+                class="border flex items-center p-2 rounded-lg space-x-3 cursor-pointer ring-primary ring-offset-2 ring-offset-background transition-shadow data-[selected=true]:ring-2 w-full">
+              <div class="flex items-center space-x-3">
+                <div
+                    class="size-10 border rounded-sm flex items-center justify-center bg-background">
+                  <img src="<%= images.paymentMethods[gateway.name].src %>"
+                      alt="<%= images.paymentMethods[gateway.name].alt %>"
+                      class="rounded-md size-7" />
+                </div>
+                <div>
+                  <div class="flex gap-1 mb-1">
+                    <div class="text-sm font-medium">
+                      <%= images.paymentMethods[gateway.name].alt %>
+                    </div>
+                    <% if (gateway.name==="PIX" ) { %>
+                    <div
+                        class="inline-flex items-center py-0.5 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 bg-emerald-500/10 text-emerald-500 gap-1 px-1.5 rounded-full border border-emerald-500/30 text-[0.65rem]">
+                      <i data-lucide="zap" class="size-3.5"></i>
+                      Mais rápido
+                    </div>
+                    <% } %> <% if (gateway.name==="STRIPE" ) { %>
+                    <div
+                        class="inline-flex items-center py-0.5 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 bg-purple-500/10 text-emerald-500 gap-1 px-1.5 rounded-full border border-purple-500/30 text-[0.65rem]">
+                      <i data-lucide="zap" class="size-3.5"></i>
+                      Crédito e débito
+                    </div>
+                    <% } %>
+                  </div>
+                  <p class="text-xs text-muted-foreground">Aprovação imediata</p>
+                </div>
+              </div>
+            </button>
+            <% }) %>
+          </div>
+        </div>
+        <div class="bg-muted rounded-md border backdrop-blur-sm shadow h-fit">
+          <div class="border-b p-4">
+            <h4 class="font-semibold text-lg">Informações Pessoais</h4>
+          </div>
+          <div class="p-4 space-y-4" id="personal-info">
+            <input type="text" name="name" placeholder="Nome Completo" class="h-10 w-full" />
+            <input type="email" name="email" placeholder="Email" class="h-10 w-full" />
+            <input type="text" name="document" placeholder="CPF" class="h-10 w-full hidden" />
+          </div>
+        </div>
+        <div class="bg-primary/10 border-2 border-primary rounded-xl p-2 flex gap-3">
+          <i data-lucide="info" class="size-5 text-primary mt-0.5 flex-shrink-0"></i>
+          <p class="text-sm text-primary">
+            Ao realizar uma compra, você concorda com todos os
+            <a href="/terms" target="_blank" class="font-medium underline underline-offset-2">
+              termos de uso
+            </a>
+            do site.
+          </p>
+        </div>
+        <button class="mt-1 btn-primary h-14 px-8 text-lg w-full" type="submit" id="pay-button">
+          Pagar <span id="pay-button-price"><%= formatPrice(0) %></span>
+        </button>
+      </div>
+      <div class="bg-muted rounded-md border backdrop-blur-sm shadow h-fit">
+        <div class="border-b p-4 flex items-center justify-between">
+          <h4 class="font-semibold md:text-lg">Resumo do pedido</h4>
+          <div
+              class="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 rounded-full px-2 py-1 text-xs font-medium">
+            <i data-lucide="lock" class="size-4"></i>
+            Pagamento seguro
+          </div>
+        </div>
+        <div class="p-4 space-y-4">
+          <div class="space-y-4" id="products-list">
+            <div id="empty-products" class="text-sm text-muted-foreground">Seu carrinho está vazio.
+            </div>
+          </div>
+          <div class="bg-border h-[1px] w-full"></div>
+          <div id="coupon">
+            <div class="flex gap-3 h-10">
+              <input class="w-full h-full" placeholder="Digite seu cupom de desconto" />
+              <button class="btn-primary h-full px-5 group" type="button" data-state="apply">
+                <i data-lucide="ticket" class="size-5"></i>
+                <span
+                    class="group-data-[state=apply]:block group-data-[state=remove]:hidden">Aplicar</span>
+                <span
+                    class="group-data-[state=apply]:hidden group-data-[state=remove]:block">Remover</span>
+              </button>
+            </div>
+            <span class="text-red-500 text-sm" id="coupon-error"></span>
+          </div>
+          <div class="bg-border h-[1px] w-full"></div>
+          <ul class="space-y-2 p-3 bg-muted rounded-md border backdrop-blur-sm shadow" id="pricing">
+            <li class="flex items-center justify-between text-sm">
+              <div>Sub Total</div>
+              <span class="subtotal-value"><%= formatPrice(0) %></span>
+            </li>
+            <li class="flex items-center justify-between text-sm">
+              <div>Descontos</div>
+              <span class="discount-value"><%= formatPrice(0) %></span>
+            </li>
+            <li class="flex items-center justify-between text-base font-semibold">
+              <div>Total</div>
+              <span class="total-value"><%= formatPrice(0) %></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<script>
+  function getCheckoutItemsRender(products) {
+    return products.map(props => {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3" id="cart-menu-item" data-product-id="${props.id}" data-variant-id="${props.variantId ?? "null"}">
+          <div class="flex items-center gap-3 flex-1">
+              <div class="size-12 rounded-lg border bg-background overflow-hidden flex items-center justify-center">
+                <img src="${props.info.mainImage}" class="size-full object-cover" alt="${props.info.title}">
+              </div>
+              <div class="flex-1">
+                  <h5 class="text-sm font-medium">${props.info.title}${props.variant ? ` > ${props.variant.title}` : ""}</h5>
+                  <div class="text-xs text-muted-foreground">
+                    ${formatPrice(props.type === "DEFAULT" ? props.pricing.price : props.variant.price)}
+                  </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
+                <div class="flex items-center gap-2">
+                    <button type="button" data-action="remove-quantity" class="border size-8 grid place-items-center rounded-lg" type="button">
+                      <i data-lucide="minus" class="size-4"></i>  
+                    </button>
+                    <input data-action="change-quantity" class="w-14 h-8 text-center" value="${props.quantity}">
+                    <button type="button" data-action="add-quantity" class="border size-8 grid place-items-center rounded-lg" type="button">
+                      <i data-lucide="plus" class="size-4"></i>  
+                    </button>
+                    <button data-action="remove-item" class="border size-8 grid place-items-center bg-red-500/10 text-red-500 rounded-lg">
+                      <i data-lucide="x" class="size-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    }).join("")
+  }
+</script>

@@ -1,0 +1,79 @@
+<div class="relative">
+  <button class="flex items-center justify-start text-start gap-2 cursor-pointer group" onclick="handleProfileMenu()" id="profile-button">
+    <% if (user.avatar) { %>
+    <img src="<%= user.avatar %>" class="w-11 h-11 rounded-md object-cover" alt="<%= user.username %>" />
+    <% } else { %>
+    <div class="w-11 h-11 bg-secondary flex items-center justify-center uppercase rounded-md"><%= user.username.slice(0, 2) %></div>
+    <% } %>
+    <div class="hidden sm:block">
+      <div><%= user.username %></div>
+      <p class=" text-sm text-muted-foreground">**********@<%= user.email.split("@")[1] %></p>
+    </div>
+    <i data-lucide="chevron-down" class="group-data-[state=open]:rotate-180 transition-transform size-5 ml-auto"></i>
+  </button>
+  <div class="absolute top-20 bg-background p-3 right-0 rounded-md border w-max md:min-w-[300px] origin-top-right scale-75 transition-all invisible opacity-0 duration-200" id="profile-menu">
+    <div class="flex items-center gap-2">
+      <% if (user.avatar) { %>
+      <img src="<%= user.avatar %>" class="w-11 h-11 rounded-md object-cover" alt="<%= user.username %>" />
+      <% } else { %>
+      <div class="w-11 h-11 bg-secondary flex items-center justify-center uppercase rounded-md"><%= user.username.slice(0, 2) %></div>
+      <% } %>
+      <div>
+        <div><%= user.username %></div>
+        <p class="text-sm text-muted-foreground"><%= user.email %></p>
+      </div>
+    </div>
+    <hr class="bg-secondary my-3">
+    <div class="w-full flex flex-col">
+      <a href="/account/orders" class="text-sm w-full py-2 hover:bg-primary hover:text-primary-foreground flex items-center gap-2 px-2 rounded-md">
+        <i data-lucide="package-search" class="size-5"></i>
+        Minhas Compras
+        <i data-lucide="arrow-right" class="ml-auto size-5"></i></a>
+      <a href="/login?logout=true" class="text-sm w-full py-2 text-red-400 hover:bg-red-400 hover:text-white flex items-center gap-2 px-2 rounded-md">
+        <i data-lucide="log-out" class="size-5"></i>
+        Sair da conta
+        <i data-lucide="arrow-right" class="ml-auto size-5"></i></a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const profileMenu = document.getElementById("profile-menu")
+  const profileButton = document.getElementById("profile-button")
+
+  function openProfileMenu() {
+    profileButton.setAttribute("data-state", "open")
+
+    profileMenu.classList.remove("invisible")
+    setTimeout(() => {
+      profileMenu.classList.add("scale-100", "opacity-100")
+    }, 1);
+  }
+
+  function closeProfileMenu() {
+    profileButton.setAttribute("data-state", "closed")
+
+    profileMenu.classList.remove("scale-100", "opacity-100")
+    profileMenu.classList.add("scale-75", "opacity-0")
+    setTimeout(() => {
+      profileMenu.classList.add("invisible")
+    }, 199);
+  }
+
+  function handleProfileMenu() {
+    if (profileMenu.classList.contains("invisible")) {
+      openProfileMenu()
+    } else {
+      closeProfileMenu()
+    }
+  }
+
+  window.addEventListener("click", (event) => {
+    const isClickInsideMenu = profileMenu.contains(event.target);
+    const isClickOnButton = profileButton.contains(event.target);
+
+    if (!isClickInsideMenu && !isClickOnButton) {
+      closeProfileMenu();
+    }
+  });
+</script>

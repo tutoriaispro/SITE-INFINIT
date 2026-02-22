@@ -1,0 +1,14 @@
+<% layout('@layouts/layout.html', { page_title: "Pagamento" }) %>
+
+<main class="flex-1">
+  <div class="container py-10 max-w-screen-lg">
+    <div class="mb-12 w-fit">
+      <h5 class="text-sm font-semibold tracking-widest uppercase leading-none text-primary">
+        <%= store.settings.title %></h5>
+      <h1 class="text-center text-3xl font-bold leading-none">Termos e Condições</h1>
+    </div>
+    <div class="bg-muted backdrop-blur-sm rounded-lg border p-4">
+      <div class="prose prose-sm md:prose-base lg:prose-lg"><%- store.settings.terms %></div>
+    </div>
+  </div>
+</main>

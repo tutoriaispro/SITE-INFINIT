@@ -1,0 +1,52 @@
+<header class="sticky z-20 top-0 backdrop-blur-md py-4 flex items-center border-b bg-background/80">
+  <div class="container">
+    <nav class="flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2">
+        <img src="<%= store.theme.logo %>" class="h-11 rounded-md object-cover"
+            alt="<%= store.settings.description %>" />
+        <div
+            class="hidden sm:flex items-center gap-1 font-semibold tracking-tighter overflow-hidden">
+          <span class="line-clamp-1"><%= store.settings.title %></span>
+          <div class="flex items-center justify-center relative">
+            <i data-lucide="badge" class="fill-blue-500 text-blue-500 size-5"></i>
+            <i data-lucide="check" class="absolute size-3.5 text-white"></i>
+          </div>
+        </div>
+      </a>
+      <div class="absolute top-20 left-0 p-4 bg-background border-b sm:bg-transparent sm:border-0 sm:p-0 sm:top-0 sm:left-0 w-full sm:w-fit sm:px-0 sm:relative hidden lg:block"
+          id="search-popover">
+        <div class="relative flex items-center w-full sm:w-[430px]">
+          <input placeholder="Procure pelo nome do produto" autocomplete="off"
+              class="transition-all ps-10 placeholder:text-muted-foreground border-2 border-white/5 rounded-full h-10 w-full sm:w-[320px] lg:w-[410px] bg-white/5"
+              id="search" />
+          <i data-lucide="search" class="absolute left-4 size-5 text-muted-foreground"></i>
+          <%- include("@components/search.html") %>
+        </div>
+      </div>
+      <ul class="flex items-center gap-2 md:gap-3">
+        <li class="block sm:hidden">
+          <button id="toggle-search" type="button"
+              class="gap-2 relative inline-flex items-center gap-2 justify-center whitespace-nowrap rounded-md font-semibold transition-[background-color,color,transform,border-color] duration-150 ease-out-quad focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 border border-white/10 hover:border-transparent hover:bg-white/10 hover:text-secondary-foreground h-10 px-3 text-[0.9rem] active:scale-[0.975] relative">
+            <i data-lucide="search" class="size-5"></i>
+          </button>
+        </li>
+        <li>
+          <% if (!user) { %>
+          <a href="/login" class="btn-secondary">
+            <i data-lucide="user" class="size-5"></i>
+            Entrar
+          </a>
+          <% } else { %>
+          <%- include("@components/profile-menu.html") %>
+          <% } %>
+        </li>
+        <li>
+          <button id="cart-button" onclick="openCart()" type="button" class="btn-primary relative">
+            <i data-lucide="shopping-cart" class="size-5"></i>
+            <span class="hidden sm:block">Carrinho</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

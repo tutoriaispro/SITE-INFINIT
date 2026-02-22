@@ -1,0 +1,152 @@
+<% layout('@layouts/layout.html', { page_title: product.info.title, scripts: ["/scripts/product.js"] }) %>
+
+<% function formatInventory(inventory) {
+  if(inventory.stock === null) return `+100 em estoque`
+  else return `${inventory.stock} em estoque`
+} %>
+
+<main class="flex-1">
+  <script id="__mginex_products_variants" type="application/json">
+    <%- JSON.stringify(product.variants) %>
+  </script>
+  <script id="__mginex_products_fields" type="application/json">
+    <%- JSON.stringify(product.customFields) %>
+  </script>
+  <%- include('@components/custom-fields-dialog.html', {product}) %>
+  <div class="py-12" id="product-wrapper" data-product-id="<%= product.id %>"
+      data-is-variant-parent="false">
+    <div class="container">
+      <div class="grid grid-cols-1 md:grid-cols-[2.5fr_1fr] gap-4">
+        <div class="space-y-4">
+          <div class="border bg-muted backdrop-blur-sm h-fit rounded-lg p-4 flex-1">
+            <div class="flex flex-wrap gap-6">
+              <div class="w-full md:w-1/2">
+                <img src="<%= product.info.mainImage %>" class="rounded-md w-full object-cover
+                aspect-video" alt="<%= product.info.title %>">
+              </div>
+              <div class="flex flex-col w-full flex-1">
+                <h3 id="product-title"
+                    title="<%= product.type === "DEFAULT" ? product.info.title : product.variants[0].title %>"
+                    class="text-xl font-semibold line-clamp-2">
+                  <%= product.type === "DEFAULT" ? product.info.title : product.variants[0].title %>
+                </h3>
+                <div class="flex items-center gap-2 mt-2 mb-4">
+                  <p id="product-inventory"
+                      class="inline-flex items-center px-2.5 py-0.5 text-xs bg-foreground/10 font-medium rounded-[4px]">
+                    <%= formatInventory(product.type === "DEFAULT" ? product.inventory : product.variants[0].inventory) %>
+                  </p>
+                </div>
+                <div class="mb-6">
+                  <% if (product.type === "DEFAULT" && product.pricing.discount !== null) { %>
+                  <div class="flex items-center gap-2 mb-1">
+                    <p class="text-base leading-none line-through text-muted-foreground">
+                      <%= formatPrice(product.pricing.oldPrice) %></p>
+                    <div
+                        class="h-5 rounded-md text-xs bg-primary/10 px-1 text-primary border border-primary/20 inline-flex gap-1 items-center">
+                      <i data-lucide="trending-down" class="size-3.5 sm:size-4"></i>
+                      <span class="text-xs font-semibold">
+                        <span class="sm:sr-only">-</span>
+                        <span><%= product.pricing.discount %>%</span>
+                        OFF
+                      </span>
+                    </div>
+                  </div>
+                  <% } %>
+                  <h4 id="product-price" class="text-2xl font-bold leading-6">
+                    <%= formatPrice(product.type === "DEFAULT" ? product.pricing.price : product.variants[0].price) %>
+                  </h4>
+                  <p class="text-xs sm:text-sm text-muted-foreground">Á vista no Pix</p>
+                </div>
+                <% if (product.type === "VARIANT") { %>
+                <div id="variation-list"
+                    class="space-y-2 mb-6 max-h-[calc(210px+16px)] overflow-y-auto custom-scrollbar">
+                  <% product.variants.forEach((variant, index) => { %>
+                  <button data-selected="<%= index === 0 %>" data-variant-id="<%= variant.id %>"
+                      class="group w-full rounded-lg border transition p-4 flex text-start items-center justify-between 
+        gap-2 border-white/10 hover:bg-white/5 data-[selected=true]:border-primary/50 data-[selected=true]:bg-primary/20">
+                    <div class="flex items-center gap-4">
+                      <div
+                          class="w-4 h-4 border-2 rounded-full flex items-center justify-center border-muted-foreground group-data-[selected=true]:border-primary">
+                        <div
+                            class="w-2 h-2 rounded-full hidden group-data-[selected=true]:block bg-primary">
+                        </div>
+                      </div>
+                      <div class="flex flex-col flex-1">
+                        <span class="font-medium text-sm line-clamp-1"
+                            title="<%= variant.title %>"><%= variant.title %></span>
+                        <span class="text-xs text-green-500"><%= variant.inventory.stock %> em
+                          estoque</span>
+                      </div>
+                    </div>
+                    <span class="font-medium"><%= formatPrice(variant.price) %></span>
+                  </button>
+                  <% }) %>
+                </div>
+                <% } %>
+                <div class="mt-auto w-full space-y-2 rounded-lg p-3 border">
+                  <button id="purchase-button" class="btn-primary h-10 w-full whitespace-nowrap" <%= (product.type === "DEFAULT"
+                  ? !product.inventory.hasStock
+                  : !product.variants[0].inventory.hasStock)
+                ? "disabled"
+                : "" %> onclick="handleAddProduct(true)">
+                    <i data-lucide="shopping-basket" class="size-5"></i>
+                    Comprar agora
+                  </button>
+                  <button id="add-to-cart-button" class="btn-outline h-10 w-full whitespace-nowrap" <%= (product.type === "DEFAULT"
+                  ? !product.inventory.hasStock
+                  : !product.variants[0].inventory.hasStock)
+                ? "disabled"
+                : "" %> onclick="handleAddProduct()">
+                    <i data-lucide="plus" class="size-5"></i>
+                    Adicionar ao carrinho
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="border bg-muted backdrop-blur-sm p-4 rounded-lg mt-4">
+            <h4 class="text-lg font-semibold leading-5">Descrição</h4>
+            <div class="prose prose-sm md:prose-base lg:prose-lg"><%- product.info.description %>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-4 order-2 sm:order-1 md:max-w-sm w-full">
+          <div class="p-4 bg-muted backdrop-blur-sm border rounded-lg">
+            <div class="flex gap-1.5">
+              <i data-lucide="package-check" class="text-primary"></i>
+              <p class="font-medium">Entrega imediata</p>
+            </div>
+            <p class="text-sm text-muted-foreground mt-2">
+              Receba o seu pacote imediatamente após o pagamento.
+            </p>
+          </div>
+          <div class="p-4 bg-muted backdrop-blur-sm border rounded-lg">
+            <div class="flex gap-1.5">
+              <i data-lucide="shield-check" class="text-primary"></i>
+              <p class="font-medium">Segurança total</p>
+            </div>
+            <p class="text-sm text-muted-foreground mt-2">
+              Seus dados são criptografados de ponta-à-ponta durante todo o processo.
+            </p>
+          </div>
+          <div class="p-4 bg-muted backdrop-blur-sm border rounded-lg">
+            <div class="flex gap-1.5">
+              <i data-lucide="credit-card" class="text-primary"></i>
+              <p class="font-medium">Formas de pagamento</p>
+            </div>
+            <p class="text-sm text-muted-foreground mt-2">
+              Aceitamos os meios de pagamentos mais populares!
+            </p>
+            <div
+                class="flex gap-3 mt-2 bg-background py-2 px-3 rounded-lg border border-foreground/10 w-fit">
+              <% store.gateways.forEach(gateway => { %>
+              <img src="<%= images.paymentMethods[gateway.name].src %>"
+                  alt="<%= images.paymentMethods[gateway.name].alt %>" class="w-6 h-6">
+              <% }) %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

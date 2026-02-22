@@ -1,0 +1,61 @@
+<footer class="bg-background/80 backdrop-blur-md z-10 relative overflow-hidden">
+  <div class="py-6 border-t">
+    <div class="container flex justify-between items-center flex-wrap gap-4">
+      <div>
+        <a href="/" class="w-fit flex items-center gap-2 mb-2">
+          <img src="<%= store.theme.logo %>" class="w-[50px] h-[50px] object-contain">
+          <h1 class="text-lg font-bold text-white">
+            <%= store.settings.title %>
+          </h1>
+        </a>
+        <p class="text-muted-foreground text-sm max-w-md mb-2">
+          <%= store.settings.description || "A melhor loja de produtos digitais com entrega imediata e suporte eficiente." %>
+        </p>
+        <% if (store.settings.contactInfo.email) { %>
+        <div class="mb-3">
+          <p class="text-muted-foreground text-sm mt-2">
+            Email para contato:
+            <a href="mailto:<%= store.settings.contactInfo.email %>"
+                class="text-foreground font-semibold">
+              <%= store.settings.contactInfo.email %>
+            </a>
+          </p>
+        </div>
+        <% } %>
+        <% if (store.settings.contactInfo.corporation) { %>
+        <div class="mb-3">
+          <p class="text-muted-foreground text-sm mt-2">
+            <%= store.settings.contactInfo.corporation.name %> (<span
+                class="text-foreground font-semibold"><%= store.settings.contactInfo.corporation.cnpj %>)</span>
+          </p>
+        </div>
+        <% } %>
+        <p class="text-muted-foreground text-sm flex items-center gap-1.5">
+          Desenvolvido com
+          <a href="https://mginex.com" target="_blank"
+              class="text-primary inline-flex items-center">
+            <img class="h-6" src="<%= images.mginex.src %>">
+            <span class="ml-1 text-sm font-medium text-foreground"><%= images.mginex.alt %></span>
+          </a>
+        </p>
+      </div>
+      <div class="flex gap-3">
+        <% Object.keys(store.settings.contactInfo.socialMedia).forEach(social => { %>
+        <a class="rounded-full w-10 h-10 flex justify-center items-center bg-primary/10 
+                ring-2 ring-primary/80 ring-primary hover:bg-primary/20"
+            href="<%= store.settings.contactInfo.socialMedia[social] %>" target="_blank"
+            aria-label="Instagram">
+          <i class="fa-brands fa-<%= social %> text-xl"></i>
+        </a>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <div class="py-6 border-t">
+    <div class="container flex justify-between items-center text-sm text-muted-foreground">
+      <p>Copyright © 2025 - <%= store.settings.title %>.</p>
+      <a href="/terms" class="hover:underline">Termos e condições</a>
+    </div>
+  </div>
+</footer>

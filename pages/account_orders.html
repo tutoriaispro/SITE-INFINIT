@@ -1,0 +1,64 @@
+<% layout('@layouts/layout.html', {page_title: "Minhas compras" }) %>
+
+<% inject([{ type: "orders", limit: 2}]) %>
+
+<% if (user) { %>
+<div class="container py-12">
+  <div class="mb-3">
+    <h1 class="text-3xl font-bold text-foreground mb-2">Meus Pedidos</h1>
+    <p class="text-muted-foreground">Acompanhe o status e histórico de suas compras</p>
+  </div>
+  <div class="space-y-4" id="ordersList">
+    <% if (orders.length < 1) { %>
+    <div class="w-full flex flex-col items-center justify-center text-center py-12 border bg-white/[1%] backdrop-blur-md rounded-md">
+      <i data-lucide="search-x" class="size-12 text-red-500 mb-3"></i>
+      <h5 class="text-lg md:text-2xl font-semibold mb-2">Nenhum pedido encontrado</h5>
+      <p class="text-muted-foreground">Assim que você realizar alguma venda seu pedido vai aparecer aqui!</p>
+    </div>
+    <% } %>
+    <% orders.forEach(order => { %>
+    <div class="border border bg-white/[1%] backdrop-blur-md rounded-md">
+      <div class="p-4 flex items-center justify-between">
+        <div>
+          <h4 class="text-lg font-semibold">#<%= order.id.slice(0, 8) %></h4>
+          <p class="text-muted-foreground">Criado em <%= new Date(order.createdAt).toLocaleString("pt-BR") %></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 font-medium text-sm border p-2 rounded-md">
+            <i data-lucide="<%= order.status === "APPROVED" ? "check-circle" : "circle-alert" %>" class="<%= order.status==="APPROVED" ? "text-green-500" : "text-orange-400" %> size-5"></i>
+            <span class="hidden md:block"> Pagamento <%= order.status === "APPROVED" ? "aprovado" : order.status === "REFUNDED" ? "Reembolsado" : order.status === "PENDING" ? "Pendente" : order.status === "CHARGED_BACK" ? "Devolvido" : "Cancelado" %></span>
+          </div>
+          <a href="/order/<%= order.id %>" class="bg-primary text-primary-foreground px-3 py-2 rounded-md text-sm font-medium flex items-center gap-2">
+            <i data-lucide="external-link" class="size-5"></i> <span class="hidden sm:block">Ir para o pedido</span></a>
+        </div>
+      </div>
+      <div class="p-4">
+        <% order.items.forEach(item=> { %>
+        <div class="border bg-white/[1%] backdrop-blur-md rounded-md shadow flex items-center gap-3 p-3">
+          <img src="<%= item.product.image %>" class="w-14 h-14 rounded-md object-cover border" alt="<%= item.product.title %>" />
+          <div>
+            <div class="text-sm mb-1">
+              <%= item.product.title %>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="text-sm text-muted-foreground">
+                <%= formatPrice(item.pricing.subTotal) %>
+              </span>
+              <div class="inline-flex items-center border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-[4px]">
+                <%= item.quantity %> unidade(s)
+              </div>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <%- include("@components/pagination.html", { lastPage }) %>
+</div>
+<% } else { %>
+<script>
+  document.location.href = '/login'
+</script>
+<% } %>
